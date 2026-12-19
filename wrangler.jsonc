@@ -1,0 +1,26 @@
+{
+  "name": "telegram-downloader-bot",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+
+  "containers": [
+    {
+      "class_name": "BotContainer",
+      "image": "./Dockerfile",
+      // ВАЖЛИВО: рівно 1 екземпляр. Дані бота зберігаються знімком, і два
+      // одночасні екземпляри затиратимуть дані один одного (і сваритимуться за getUpdates).
+      "max_instances": 1,
+      // basic = 1 GiB RAM, 4 GB диска. Якщо ffmpeg не вистачає памʼяті — "standard-1".
+      "instance_type": "basic"
+    }
+  ],
+
+  "durable_objects": {
+    "bindings": [{ "class_name": "BotContainer", "name": "BOT" }]
+  },
+
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BotContainer"] }],
+
+  // Раз на 5 хвилин «будимо» контейнер, щоб він не засинав і бот працював постійно
+  "triggers": { "crons": ["*/5 * * * *"] }
+}
